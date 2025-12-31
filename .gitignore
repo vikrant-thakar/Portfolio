@@ -1,0 +1,15 @@
+# Secrets
+.env
+chatbot/.env
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.venv/
+
+# Vercel
+.vercel

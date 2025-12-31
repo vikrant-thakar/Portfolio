@@ -379,7 +379,7 @@ async function sendMessage() {
     addMessage('...', 'bot-message', loadingId);
 
     try {
-        const response = await fetch('http://localhost:5000/chat', {
+        const response = await fetch('/api/chat', { // Updated relative path for Vercel
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
