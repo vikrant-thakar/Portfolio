@@ -329,3 +329,91 @@ function connectParticles() {
         }
     }
 }
+
+/* =========================================
+   Chatbot Logic
+   ========================================= */
+const chatWidget = document.getElementById('chat-widget');
+const chatToggleBtn = document.getElementById('chat-toggle-btn');
+const chatContainer = document.getElementById('chat-container');
+const chatCloseBtn = document.getElementById('chat-close-btn');
+const chatInput = document.getElementById('chat-input');
+const chatSendBtn = document.getElementById('chat-send-btn');
+const chatMessages = document.getElementById('chat-messages');
+
+if (chatToggleBtn && chatContainer) {
+    // Toggle Chat Window
+    chatToggleBtn.addEventListener('click', () => {
+        chatContainer.classList.toggle('hidden');
+        if (!chatContainer.classList.contains('hidden')) {
+            chatInput.focus();
+        }
+    });
+
+    // Close Chat Window
+    chatCloseBtn.addEventListener('click', () => {
+        chatContainer.classList.add('hidden');
+    });
+
+    // Send Message on Click
+    chatSendBtn.addEventListener('click', sendMessage);
+
+    // Send Message on Enter
+    chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+}
+
+async function sendMessage() {
+    const message = chatInput.value.trim();
+    if (!message) return;
+
+    // Add User Message
+    addMessage(message, 'user-message');
+    chatInput.value = '';
+
+    // Show Loading/Typing Indicator (Simple version)
+    const loadingId = 'loading-' + Date.now();
+    addMessage('...', 'bot-message', loadingId);
+
+    try {
+        const response = await fetch('http://localhost:5000/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ message: message })
+        });
+
+        const data = await response.json();
+        
+        // Remove Loading Message
+        const loadingMsg = document.getElementById(loadingId);
+        if (loadingMsg) loadingMsg.remove();
+
+        if (data.response) {
+            addMessage(data.response, 'bot-message');
+        } else if (data.error) {
+            addMessage("Error: " + data.error, 'bot-message');
+        } else {
+            addMessage("Something went wrong.", 'bot-message');
+        }
+
+    } catch (error) {
+        console.error("Chat Error:", error);
+        const loadingMsg = document.getElementById(loadingId);
+        if (loadingMsg) loadingMsg.remove();
+        addMessage("Failed to connect to the server. Make sure app.py is running.", 'bot-message');
+    }
+}
+
+function addMessage(text, className, id = null) {
+    const div = document.createElement('div');
+    div.classList.add('message', className);
+    div.textContent = text;
+    if (id) div.id = id;
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
